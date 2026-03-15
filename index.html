@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 Генератор пар для бадминтона</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0b2a3e 0%, #1b4f6e 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .app-container {
+            max-width: 900px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            border-radius: 48px;
+            padding: 24px;
+            box-shadow: 0 30px 60px rgba(0, 10, 20, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        h1 {
+            font-size: 2.6rem;
+            font-weight: 800;
+            color: white;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        h1 span {
+            background: #ffb347;
+            padding: 8px 18px;
+            border-radius: 60px;
+            font-size: 1.8rem;
+            box-shadow: 0 8px 18px #ffb34760;
+        }
+
+        .sub {
+            color: rgba(255,255,255,0.8);
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            padding-left: 16px;
+            border-left: 4px solid #ffb347;
+        }
+
+        .card {
+            background: white;
+            border-radius: 40px;
+            padding: 28px;
+            box-shadow: 0 20px 40px rgba(0, 20, 30, 0.4);
+        }
+
+        .step-indicator {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .step-dot {
+            width: 40px;
+            height: 40px;
+            border-radius: 40px;
+            background: #d9e2ef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #1e3c5c;
+        }
+
+        .step-dot.active {
+            background: #ffb347;
+            color: #1e3c5c;
+            box-shadow: 0 0 0 4px #ffb34760;
+        }
+
+        label {
+            font-weight: 600;
+            color: #1e3c5c;
+            display: block;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid #cbd6e6;
+            border-radius: 60px;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.2s;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            border-color: #ffb347;
+            box-shadow: 0 0 0 4px #ffb34740;
+        }
+
+        button {
+            background: #1e3c5c;
+            color: white;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 8px 20px #1e3c5c80;
+            margin-top: 16px;
+        }
+
+        button:hover {
+            background: #153145;
+            transform: scale(1.02);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .button-group button {
+            flex: 1;
+            margin-top: 0;
+        }
+
+        .secondary {
+            background: #e1eaf1;
+            color: #1e3c5c;
+            box-shadow: none;
+        }
+
+        .secondary:hover {
+            background: #d0ddee;
+        }
+
+        .player-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            background: #f5f9ff;
+            padding: 12px 20px;
+            border-radius: 60px;
+            border: 1px solid #cddef7;
+        }
+
+        .player-row input {
+            flex: 2;
+            margin: 0;
+        }
+
+        .level-selector {
+            display: flex;
+            gap: 6px;
+            flex: 1.5;
+        }
+
+        .level-btn {
+            flex: 1;
+            text-align: center;
+            padding: 8px 0;
+            border-radius: 40px;
+            background: white;
+            border: 2px solid #cbd6e6;
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+        .level-btn.selected {
+            border-color: #ffb347;
+            background: #fff0dd;
+            transform: scale(0.96);
+        }
+
+        .player-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: #eaf1fb;
+            border-radius: 40px;
+            padding: 18px;
+            margin-top: 20px;
+        }
+
+        .summary-chip {
+            background: white;
+            border-radius: 40px;
+            padding: 8px 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .game-card {
+            background: white;
+            border-radius: 36px;
+            padding: 24px;
+            margin: 24px 0;
+            border-left: 8px solid #ffb347;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .game-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1e3c5c;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .game-title span {
+            background: #ffb347;
+            width: 48px;
+            height: 48px;
+            border-radius: 30px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+        }
+
+        .court {
+            background: #f2f8fd;
+            border-radius: 32px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .court-header {
+            font-weight: 600;
+            color: #2c5779;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .court-header::before {
+            content: "🏸";
+            font-size: 1.4rem;
+        }
+
+        .teams {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .team {
+            background: white;
+            border-radius: 50px;
+            padding: 16px 30px;
+            min-width: 200px;
+            text-align: center;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.04);
+        }
+
+        .player {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 1.2rem;
+            margin: 6px 0;
+        }
+
+        .vs {
+            font-weight: 800;
+            color: #d34f4f;
+            font-size: 1.8rem;
+            text-shadow: 0 2px 8px #d34f4f40;
+        }
+
+        .resting {
+            margin-top: 20px;
+            background: #fff3d8;
+            border-radius: 50px;
+            padding: 14px 24px;
+            color: #a1662f;
+            font-weight: 500;
+            border-left: 6px solid #ffb347;
+        }
+
+        .copy-btn {
+            background: #2e7d5e;
+            box-shadow: 0 8px 20px #1b5e4a;
+            margin-top: 20px;
+        }
+
+        .copy-btn::before {
+            content: "📋 ";
+            font-size: 1.3rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .message {
+            padding: 16px 24px;
+            border-radius: 60px;
+            background: #cfe8dc;
+            color: #1d5e4b;
+            font-weight: 500;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .error {
+            background: #fce1db;
+            color: #b13e2d;
+        }
+
+        .stats {
+            background: #e2eaf3;
+            border-radius: 50px;
+            padding: 18px;
+            margin-top: 30px;
+            font-size: 1rem;
+        }
+
+        @media (max-width: 600px) {
+            .player-row {
+                flex-direction: column;
+                border-radius: 30px;
+            }
+            .level-selector {
+                justify-content: center;
+            }
+            .teams {
+                flex-direction: column;
+            }
+            .vs {
+                transform: rotate(90deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <h1>
+            <span>🏸</span> Генератор пар
+        </h1>
+        <div class="sub">для бадминтона · без повторов · учёт уровня</div>
+
+        <!-- ШАГ 1: Количество игроков -->
+        <div id="step1" class="card">
+            <div class="step-indicator">
+                <div class="step-dot active">1</div>
+                <div class="step-dot">2</div>
+                <div class="step-dot">3</div>
+            </div>
+            <label>Сколько человек сегодня играет?</label>
+            <input type="number" id="playerCount" min="4" max="14" value="12">
+            <button onclick="goToStep2()">Далее →</button>
+        </div>
+
+        <!-- ШАГ 2: Имена и уровни -->
+        <div id="step2" class="card hidden">
+            <div class="step-indicator">
+                <div class="step-dot">1</div>
+                <div class="step-dot active">2</div>
+                <div class="step-dot">3</div>
+            </div>
+            <label>Введите имена и уровень каждого игрока:</label>
+            <div id="playersContainer"></div>
+            <div id="playerSummary" class="player-summary"></div>
+            <div class="button-group">
+                <button onclick="goToStep3()">Далее →</button>
+                <button class="secondary" onclick="backToStep1()">← Назад</button>
+            </div>
+        </div>
+
+        <!-- ШАГ 3: Параметры генерации -->
+        <div id="step3" class="card hidden">
+            <div class="step-indicator">
+                <div class="step-dot">1</div>
+                <div class="step-dot">2</div>
+                <div class="step-dot active">3</div>
+            </div>
+            <label for="gameCount">Количество игр:</label>
+            <input type="number" id="gameCount" min="1" max="20" value="9">
+
+            <label for="balanceType">Режим распределения:</label>
+            <select id="balanceType">
+                <option value="mixed">🥚+🚀 Смешанные (сильный + слабый)</option>
+                <option value="balanced">🚗+🚗 Равные по силе</option>
+                <option value="competitive">✈️+✈️ Сильные против сильных</option>
+            </select>
+
+            <div style="margin: 24px 0; background: #e7f0fb; border-radius: 40px; padding: 18px; color: #1e4b66;">
+                ⚡ Алгоритм переберёт тысячи комбинаций и выберет самую разнообразную.
+            </div>
+
+            <button onclick="generateSchedule()">🎯 Сгенерировать расписание</button>
+            <button class="secondary" onclick="backToStep2()">← Назад</button>
+        </div>
+
+        <!-- РЕЗУЛЬТАТЫ -->
+        <div id="results" class="hidden">
+            <h2 style="color: white; margin-bottom: 16px;">🎮 Расписание игр</h2>
+            <div id="scheduleOutput"></div>
+            <div class="button-group">
+                <button class="copy-btn" onclick="copyAll()">Скопировать всё</button>
+                <button class="secondary" onclick="restart()">🔄 Начать заново</button>
+            </div>
+            <div id="stats" class="stats hidden"></div>
+        </div>
+
+        <!-- СООБЩЕНИЯ -->
+        <div id="message" class="message hidden"></div>
+    </div>
+
+    <script>
+        // ---------- Глобальные данные ----------
+        let players = [];               // [{name, level}]
+        let playerCount = 12;
+        let gameCount = 9;
+        let allGamesText = '';
+
+        const levelEmojis = ['🥚', '🐥', '🚗', '✈️', '🚀'];
+
+        // Статистика использованных пар и матчей
+        let usedPairs = new Map();       // ключ пары -> сколько раз
+        let usedMatches = new Set();
+
+        // ---------- Шаг 1 → 2 ----------
+        function goToStep2() {
+            const count = parseInt(document.getElementById('playerCount').value);
+            if (count < 4 || count > 14) {
+                showMessage('Нужно от 4 до 14 игроков', 'error');
+                return;
+            }
+            playerCount = count;
+
+            const container = document.getElementById('playersContainer');
+            container.innerHTML = '';
+
+            const defaultNames = [
+                'Степа','Аня В','Саша','Гриша Н','Света','Лера',
+                'Вера','Андрей','Аня Н','Егор','Миша','Гриша П'
+            ];
+
+            for (let i = 0; i < playerCount; i++) {
+                const row = document.createElement('div');
+                row.className = 'player-row';
+
+                const inp = document.createElement('input');
+                inp.type = 'text';
+                inp.className = 'player-name';
+                inp.placeholder = `Игрок ${i+1}`;
+                inp.value = i < defaultNames.length ? defaultNames[i] : '';
+                inp.dataset.index = i;
+
+                const levelDiv = document.createElement('div');
+                levelDiv.className = 'level-selector';
+
+                for (let lvl = 1; lvl <= 5; lvl++) {
+                    const btn = document.createElement('div');
+                    btn.className = 'level-btn';
+                    if (lvl === 3) btn.classList.add('selected');
+                    btn.dataset.level = lvl;
+                    btn.innerHTML = levelEmojis[lvl-1];
+                    btn.onclick = function(e) {
+                        levelDiv.querySelectorAll('.level-btn').forEach(b => b.classList.remove('selected'));
+                        this.classList.add('selected');
+                        updateSummary();
+                    };
+                    levelDiv.appendChild(btn);
+                }
+
+                row.appendChild(inp);
+                row.appendChild(levelDiv);
+                container.appendChild(row);
+            }
+
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.remove('hidden');
+            updateSummary();
+        }
+
+        // Обновление краткого списка игроков
+        function updateSummary() {
+            const rows = document.querySelectorAll('.player-row');
+            const summaryDiv = document.getElementById('playerSummary');
+            summaryDiv.innerHTML = '';
+
+            players = [];
+
+            rows.forEach((row, idx) => {
+                const nameInput = row.querySelector('.player-name');
+                const name = nameInput.value.trim() || nameInput.placeholder;
+                const selectedBtn = row.querySelector('.level-btn.selected');
+                const level = selectedBtn ? parseInt(selectedBtn.dataset.level) : 3;
+
+                players.push({ name, level });
+
+                const chip = document.createElement('div');
+                chip.className = 'summary-chip';
+                chip.innerHTML = `<span style="font-size:1.4rem;">${levelEmojis[level-1]}</span> ${name}`;
+                summaryDiv.appendChild(chip);
+            });
+        }
+
+        // Шаг 2 → 3
+        function goToStep3() {
+            updateSummary();
+
+            // Проверка уникальности имён
+            const names = players.map(p => p.name);
+            if (new Set(names).size !== names.length) {
+                showMessage('Имена должны быть уникальны!', 'error');
+                return;
+            }
+
+            // Сброс статистики
+            usedPairs.clear();
+            usedMatches.clear();
+            allGamesText = '';
+
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step3').classList.remove('hidden');
+        }
+
+        // ---------- ГЕНЕРАЦИЯ ----------
+        function generateSchedule() {
+            gameCount = parseInt(document.getElementById('gameCount').value);
+            const balanceType = document.getElementById('balanceType').value;
+
+            const courts = Math.floor(players.length / 4);
+            const playingCount = courts * 4;
+            const restingCount = players.length - playingCount;
+
+            let scheduleHTML = '';
+            allGamesText = '';
+
+            for (let game = 1; game <= gameCount; game++) {
+                let bestGame = null;
+                let bestScore = Infinity;
+
+                // 4000 попыток на игру
+                for (let attempt = 0; attempt < 4000; attempt++) {
+                    let shuffled = [...players].sort(() => Math.random() - 0.5);
+                    let playing = shuffled.slice(0, playingCount);
+                    let resting = shuffled.slice(playingCount);
+
+                    // Сортировка по уровню для смешанных пар
+                    playing.sort((a,b) => a.level - b.level);
+
+                    // Формируем пары (по умолчанию сильный+слабый, иногда меняем местами)
+                    let pairs = [];
+                    for (let i = 0; i < playing.length/2; i++) {
+                        let p1 = playing[i];
+                        let p2 = playing[playing.length-1-i];
+                        if (Math.random() > 0.5) [p1, p2] = [p2, p1];
+                        pairs.push([p1, p2]);
+                    }
+
+                    // Перемешиваем пары между кортами
+                    pairs = pairs.sort(() => Math.random() - 0.5);
+
+                    // Оценка варианта
+                    let score = 0;
+                    let newPairsCount = 0;
+                    let matchKeys = [];
+
+                    for (let i = 0; i < pairs.length; i += 2) {
+                        if (i+1 >= pairs.length) break;
+                        const team1 = pairs[i];
+                        const team2 = pairs[i+1];
+
+                        const key1 = [team1[0].name, team1[1].name].sort().join('-');
+                        const key2 = [team2[0].name, team2[1].name].sort().join('-');
+
+                        const count1 = usedPairs.get(key1) || 0;
+                        const count2 = usedPairs.get(key2) || 0;
+                        score += (count1 + count2) * 20;
+
+                        if (count1 === 0) newPairsCount++;
+                        if (count2 === 0) newPairsCount++;
+
+                        const matchKey = [key1, key2].sort().join('_vs_');
+                        if (usedMatches.has(matchKey)) score += 50;
+                        matchKeys.push(matchKey);
+                    }
+
+                    // Поощрение за новые пары
+                    score -= newPairsCount * 5;
+
+                    // Балансировка по уровням
+                    if (balanceType === 'mixed') {
+                        for (let p of pairs) {
+                            const diff = Math.abs(p[0].level - p[1].level);
+                            score -= diff * 2;   // чем больше разница, тем лучше
+                        }
+                    } else if (balanceType === 'balanced') {
+                        for (let p of pairs) {
+                            const diff = Math.abs(p[0].level - p[1].level);
+                            score += diff * 3;
+                        }
+                    }
+
+                    if (score < bestScore) {
+                        bestScore = score;
+                        bestGame = { pairs, resting, matchKeys };
+                    }
+                }
+
+                if (bestGame) {
+                    // Сохраняем использованные пары и матчи
+                    for (let i = 0; i < bestGame.pairs.length; i += 2) {
+                        if (i+1 >= bestGame.pairs.length) break;
+                        const t1 = bestGame.pairs[i];
+                        const t2 = bestGame.pairs[i+1];
+                        const key1 = [t1[0].name, t1[1].name].sort().join('-');
+                        const key2 = [t2[0].name, t2[1].name].sort().join('-');
+                        usedPairs.set(key1, (usedPairs.get(key1) || 0) + 1);
+                        usedPairs.set(key2, (usedPairs.get(key2) || 0) + 1);
+                    }
+                    bestGame.matchKeys.forEach(mk => usedMatches.add(mk));
+
+                    // Формируем вывод
+                    let gameText = `Игра ${game}\n`;
+                    let gameHTML = `<div class="game-card"><div class="game-title"><span>${game}</span> Игра ${game}</div>`;
+
+                    let courtIdx = 1;
+                    for (let i = 0; i < bestGame.pairs.length; i += 2) {
+                        if (i+1 >= bestGame.pairs.length) break;
+                        const team1 = bestGame.pairs[i];
+                        const team2 = bestGame.pairs[i+1];
+
+                        gameHTML += `<div class="court"><div class="court-header">Корт ${courtIdx}</div><div class="teams">`;
+                        gameHTML += `<div class="team">${team1.map(p => `<div class="player"><span class="player-name">${p.name}</span> <span>${levelEmojis[p.level-1]}</span></div>`).join('')}</div>`;
+                        gameHTML += `<div class="vs">VS</div>`;
+                        gameHTML += `<div class="team">${team2.map(p => `<div class="player"><span class="player-name">${p.name}</span> <span>${levelEmojis[p.level-1]}</span></div>`).join('')}</div>`;
+                        gameHTML += `</div></div>`;
+
+                        gameText += `Корт ${courtIdx}: ${team1[0].name} ${levelEmojis[team1[0].level-1]} + ${team1[1].name} ${levelEmojis[team1[1].level-1]} vs ${team2[0].name} ${levelEmojis[team2[0].level-1]} + ${team2[1].name} ${levelEmojis[team2[1].level-1]}\n`;
+                        courtIdx++;
+                    }
+
+                    if (bestGame.resting.length > 0) {
+                        const restText = bestGame.resting.map(p => `${p.name} ${levelEmojis[p.level-1]}`).join(', ');
+                        gameHTML += `<div class="resting">💤 Отдыхает: ${restText}</div>`;
+                        gameText += `Отдыхает: ${restText}\n`;
+                    }
+                    gameHTML += `</div>`;
+                    scheduleHTML += gameHTML;
+                    allGamesText += gameText + '\n';
+                }
+            }
+
+            document.getElementById('scheduleOutput').innerHTML = scheduleHTML;
+            document.getElementById('step3').classList.add('hidden');
+            document.getElementById('results').classList.remove('hidden');
+
+            // Статистика
+            const statsDiv = document.getElementById('stats');
+            const totalPairs = Array.from(usedPairs.values()).reduce((a,b) => a+b, 0);
+            const uniquePairs = usedPairs.size;
+            statsDiv.innerHTML = `📊 Всего сыграно пар: ${totalPairs}, уникальных: ${uniquePairs} (повторов: ${totalPairs - uniquePairs})`;
+            statsDiv.classList.remove('hidden');
+        }
+
+        // ---------- Копирование ----------
+        function copyAll() {
+            if (!allGamesText) return;
+            navigator.clipboard.writeText(allGamesText)
+                .then(() => showMessage('✅ Расписание скопировано!', 'success'))
+                .catch(() => {
+                    const ta = document.createElement('textarea');
+                    ta.value = allGamesText;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    showMessage('✅ Скопировано', 'success');
+                });
+        }
+
+        // ---------- Навигация ----------
+        function backToStep1() {
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step1').classList.remove('hidden');
+        }
+        function backToStep2() {
+            document.getElementById('step3').classList.add('hidden');
+            document.getElementById('step2').classList.remove('hidden');
+            updateSummary();
+        }
+        function restart() {
+            document.getElementById('results').classList.add('hidden');
+            document.getElementById('step1').classList.remove('hidden');
+            document.getElementById('stats').classList.add('hidden');
+            usedPairs.clear();
+            usedMatches.clear();
+        }
+
+        function showMessage(text, type) {
+            const msg = document.getElementById('message');
+            msg.textContent = text;
+            msg.className = 'message ' + (type === 'error' ? 'error' : '');
+            msg.classList.remove('hidden');
+            setTimeout(() => msg.classList.add('hidden'), 3000);
+        }
+    </script>
+</body>
+</html>
