@@ -44,18 +44,24 @@ function readPlayers() {
     });
 }
 
-function updateSummary() {
-    element("playerSummary").replaceChildren(...readPlayers().map(player =>
-        createElement("div", "summary-chip", playerText(player))
-    ));
-}
-
 /** @param {string} id */
 function showStep(id) {
     for (const step of ["step1", "step2", "step3", "results"]) {
         element(step).classList.toggle("hidden", step !== id);
     }
+    for (const step of document.querySelectorAll(".steps li")) {
+        if (step.getAttribute("data-step") === id) {
+            step.setAttribute("aria-current", "step");
+        } else {
+            step.removeAttribute("aria-current");
+        }
+    }
     element("message").classList.add("hidden");
+    const heading = element(id).querySelector("h2");
+    heading?.focus({ preventScroll: true });
+    if (heading && heading.getBoundingClientRect().top < 12) {
+        element("generator").scrollIntoView();
+    }
 }
 
 function goToStep2() {
@@ -75,7 +81,6 @@ function goToStep2() {
         input.placeholder = placeholder;
         input.value = previousRows[i]?.querySelector("input")?.value ?? defaultNames[i] ?? "";
         input.setAttribute("aria-label", `Имя игрока ${i + 1}`);
-        input.addEventListener("input", updateSummary);
 
         const select = createElement("select", "");
         select.setAttribute("aria-label", `Уровень игрока ${i + 1}`);
@@ -83,12 +88,10 @@ function goToStep2() {
             select.add(new Option(`Уровень ${level}`, String(level)));
         }
         select.value = previousRows[i]?.querySelector("select")?.value ?? "3";
-        select.addEventListener("change", updateSummary);
         row.append(input, select);
         rows.push(row);
     }
     container.replaceChildren(...rows);
-    updateSummary();
     showStep("step2");
 }
 
