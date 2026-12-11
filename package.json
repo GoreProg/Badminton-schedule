@@ -1,0 +1,13 @@
+{
+  "name": "badminton-schedule",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "types": "tsc",
+    "lint": "eslint app.js scheduler.js tests"
+  },
+  "devDependencies": {
+    "eslint": "^10.17.0",
+    "typescript": "^5.9.3"
+  }
+}
