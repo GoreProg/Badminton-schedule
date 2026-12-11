@@ -156,13 +156,13 @@ function generateSchedule() {
             }
             court.append(createElement("h4", "court-header", heading), teams);
             card.append(court);
-            text.push(`${heading}: ${teamA.map(playerText).join(" + ")} против ${teamB.map(playerText).join(" + ")}`);
+            text.push(`${heading}: ${teamA.map(player => player.name).join(" + ")} против ${teamB.map(player => player.name).join(" + ")}`);
         });
 
         if (resting.length) {
             const restText = `На отдыхе: ${resting.map(playerText).join(", ")}`;
             card.append(createElement("div", "resting", restText));
-            text.push(restText);
+            text.push(`На отдыхе: ${resting.map(player => player.name).join(", ")}`);
         }
         text.push("");
         cards.push(card);
@@ -170,7 +170,7 @@ function generateSchedule() {
     element("scheduleOutput").replaceChildren(...cards);
     const total = schedule.reduce((sum, round) => sum + round.courts.length * 2, 0);
     element("stats").textContent = `Уникальных пар: ${total}. Повторов: 0.`;
-    scheduleText = text.join("\n");
+    scheduleText = text.join("\n").trimEnd();
     showStep("results");
 }
 
@@ -216,3 +216,15 @@ function showMessage(text, type) {
     message.classList.remove("hidden");
     messageTimer = setTimeout(() => message.classList.add("hidden"), 3000);
 }
+
+function updateCourtSummary() {
+    const count = numberInput("playerCount").valueAsNumber;
+    const valid = Number.isInteger(count) && count >= 4 && count <= 14;
+    const courts = valid ? courtsFor(count) : 0;
+    element("courtCount").textContent = valid ? String(courts) : "—";
+    element("activeCount").textContent = valid ? String(courts * 4) : "—";
+    element("restCount").textContent = valid ? String(count - courts * 4) : "—";
+}
+
+numberInput("playerCount").addEventListener("input", updateCourtSummary);
+updateCourtSummary();

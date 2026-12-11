@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#082469">
+    <meta name="theme-color" content="#eaf0e9">
     <title>Бадминтон — расписание пар</title>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="styles.css">
@@ -13,38 +13,30 @@
         <div class="shell header-layout">
             <a class="wordmark" href="#top">
                 <span class="court-mark" aria-hidden="true"></span>
-                Бадминтон
+                Парный бадминтон
             </a>
             <nav class="site-nav" aria-label="Разделы сайта">
                 <a href="#generator">Генератор</a>
-                <a href="#rules">Правила</a>
+                <a href="#rules">Корты</a>
             </nav>
         </div>
     </header>
 
     <main id="top">
-        <section class="hero" aria-labelledby="page-title">
-            <div class="hero-photo">
-                <img src="assets/badminton-court.webp" alt="" fetchpriority="high" width="1440" height="960">
-            </div>
-            <div class="shell hero-layout">
-                <div class="hero-copy">
-                    <p class="eyebrow hero-label">Парный бадминтон</p>
-                    <h1 id="page-title">Расписание<br>для бадминтона</h1>
-                    <p class="hero-description">Соберите состав и распределите игроков по кортам. В каждом раунде — новые пары напарников.</p>
-                    <a class="button button-hero" href="#generator">Составить расписание<span class="arrow" aria-hidden="true"></span></a>
-                </div>
-            </div>
-        </section>
+        <div class="shell">
+            <section id="generator" class="intro" aria-labelledby="page-title">
+                <h1 id="page-title">Расписание пар</h1>
+                <p>Укажите игроков и число раундов. Каждая пара напарников встретится в расписании только один раз.</p>
+            </section>
 
-        <div class="shell planner-layout">
-            <section id="generator" class="planner" aria-label="Генератор расписания">
+            <div class="planner-layout">
                 <ol class="steps" aria-label="Этапы настройки">
                     <li data-step="step1" aria-current="step"><span>1</span> Состав</li>
                     <li data-step="step2"><span>2</span> Игроки</li>
                     <li data-step="step3"><span>3</span> Раунды</li>
                 </ol>
 
+                <section class="planner" aria-label="Генератор расписания">
                 <div id="step1" class="step-panel">
                     <h2 tabindex="-1">Сколько человек играет?</h2>
                     <div class="field count-field">
@@ -97,18 +89,23 @@
                     </div>
                     <div id="scheduleOutput"></div>
                 </div>
-            </section>
+                </section>
 
-            <aside id="rules" class="rules" aria-labelledby="rules-title">
-                <div class="court-diagram" aria-hidden="true">
-                    <span></span><span></span><span></span>
-                </div>
-                <h2 id="rules-title">Правила расписания</h2>
-                <ul>
-                    <li>Два игрока становятся напарниками один раз за расписание.</li>
-                    <li>На каждом корте играют две пары. Остальные игроки отдыхают.</li>
-                </ul>
-            </aside>
+                <aside id="rules" class="rules" aria-labelledby="court-title">
+                    <h2 id="court-title">Распределение по кортам</h2>
+                    <div class="court-visual" aria-hidden="true">
+                        <div class="court-diagram"><span></span><span></span><span></span><span></span></div>
+                        <div class="court-side court-side-a"><i></i><i></i></div>
+                        <div class="court-side court-side-b"><i></i><i></i></div>
+                    </div>
+                    <dl class="court-summary">
+                        <div><dt>Кортов</dt><dd id="courtCount">3</dd></div>
+                        <div><dt>На кортах</dt><dd id="activeCount">12</dd></div>
+                        <div><dt>На отдыхе</dt><dd id="restCount">0</dd></div>
+                    </dl>
+                    <p class="court-note">На каждом корте играют две пары. Остальные отдыхают до следующего раунда.</p>
+                </aside>
+            </div>
         </div>
 
         <div id="message" class="message hidden" role="status"></div>
