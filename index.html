@@ -2,115 +2,117 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#eaf0e9">
-    <title>Бадминтон — расписание пар</title>
-    <link rel="icon" href="data:,">
-    <link rel="stylesheet" href="styles.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Волан — расписание пар для бадминтона</title>
+    <meta name="description" content="Составьте расписание бадминтона для 4–14 игроков без повторов напарников. Скопируйте готовые пары в чат.">
+    <link rel="icon" href="assets/volan.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css?v=volan1">
 </head>
 <body>
-    <header class="site-header">
-        <div class="shell header-layout">
-            <a class="wordmark" href="#top">
-                <span class="court-mark" aria-hidden="true"></span>
-                Парный бадминтон
-            </a>
-            <nav class="site-nav" aria-label="Разделы сайта">
-                <a href="#generator">Генератор</a>
-                <a href="#rules">Корты</a>
-            </nav>
+    <header class="shell masthead">
+        <div class="brand"><span class="shuttle" aria-hidden="true"><i></i><i></i><i></i></span>Волан</div>
+        <div class="tools">
+            <button type="button" class="help-button" id="help"><span aria-hidden="true">?</span>Как это работает</button>
+            <button type="button" class="theme" id="theme" aria-label="Тёмная тема" aria-pressed="false"><span aria-hidden="true"></span></button>
         </div>
     </header>
-
-    <main id="top">
-        <div class="shell">
-            <section id="generator" class="intro" aria-labelledby="page-title">
-                <h1 id="page-title">Расписание пар</h1>
-                <p>Укажите игроков и число раундов. Каждая пара напарников встретится в расписании только один раз.</p>
-            </section>
-
-            <div class="planner-layout">
+    <main>
+        <section id="stage" class="fallback" aria-label="Розыгрыш в бадминтоне на корте у озера">
+            <canvas aria-hidden="true"></canvas>
+            <div class="playback">
+                <button id="pause" type="button" aria-label="Пауза"><i aria-hidden="true"></i></button>
+                <button id="detail" type="button" aria-pressed="false"><i aria-hidden="true"></i><span>Удар крупно</span></button>
+            </div>
+        </section>
+        <div id="generator">
+            <section class="planner panel" aria-label="Генератор расписания">
+                <div class="page-head">
+                <h1>Расписание пар</h1>
                 <ol class="steps" aria-label="Этапы настройки">
-                    <li data-step="step1" aria-current="step"><span>1</span> Состав</li>
-                    <li data-step="step2"><span>2</span> Игроки</li>
-                    <li data-step="step3"><span>3</span> Раунды</li>
+                    <li data-step="step1" aria-current="step"><span>1</span>Состав</li>
+                    <li data-step="step2"><span>2</span>Игроки</li>
+                    <li data-step="step3"><span>3</span>Раунды</li>
                 </ol>
-
-                <section class="planner" aria-label="Генератор расписания">
-                <div id="step1" class="step-panel">
-                    <h2 tabindex="-1">Сколько человек играет?</h2>
-                    <div class="field count-field">
-                        <label for="playerCount">Количество игроков</label>
-                        <input type="number" id="playerCount" min="4" max="14" value="12" aria-describedby="playerHint">
-                        <p id="playerHint" class="field-help">От 4 до 14 игроков</p>
-                    </div>
-                    <div class="actions">
-                        <button onclick="goToStep2()">Далее<span class="arrow" aria-hidden="true"></span></button>
-                    </div>
                 </div>
 
-                <div id="step2" class="step-panel hidden">
+                <form id="step1" class="step-panel" novalidate>
+                    <div class="question"><h2 tabindex="-1"><label for="playerCount">Сколько игроков?</label></h2>
+                    <p class="hint" id="playerHint">От 4 до 14 человек</p></div>
+                    <div class="counter">
+                        <button type="button" id="less" aria-label="Убрать игрока"></button>
+                        <input type="number" inputmode="numeric" id="playerCount" min="4" max="14" value="12" aria-describedby="playerHint">
+                        <button type="button" id="more" aria-label="Добавить игрока"></button>
+                    </div>
+                    <div class="breakdown" aria-live="polite">
+                        <span><b id="courtCount">3</b> <span id="courtWord">корта</span></span>
+                        <span>На кортах <b id="activeCount">12</b></span>
+                        <span>Отдыхают <b id="restCount">0</b></span>
+                    </div>
+                    <button class="primary" type="submit">Далее<span class="arrow" aria-hidden="true"></span></button>
+                </form>
+
+                <form id="step2" class="step-panel hidden" novalidate>
                     <h2 tabindex="-1">Игроки и уровни</h2>
-                    <p class="panel-description">Введите имена и выберите уровень каждого игрока от 1 до 5.</p>
+                    <p class="hint">1 — новичок, 5 — опытный игрок</p>
                     <div id="playersContainer"></div>
                     <div class="actions">
-                        <button onclick="goToStep3()">Далее<span class="arrow" aria-hidden="true"></span></button>
-                        <button class="secondary" onclick="showStep('step1')">Назад</button>
+                        <button type="button" class="secondary" onclick="showStep('step1')">Назад</button>
+                        <button type="submit" class="primary">Далее<span class="arrow" aria-hidden="true"></span></button>
                     </div>
-                </div>
+                </form>
 
-                <div id="step3" class="step-panel hidden">
+                <form id="step3" class="step-panel hidden" novalidate>
                     <h2 tabindex="-1">Настройки раундов</h2>
-                    <div class="field">
-                        <label for="gameCount">Количество раундов</label>
-                        <input type="number" id="gameCount" min="1" value="9" aria-describedby="roundLimit">
-                        <p id="roundLimit" class="field-help"></p>
-                    </div>
-                    <div class="field">
-                        <label for="balanceType">Режим распределения</label>
-                        <select id="balanceType">
-                            <option value="mixed">Смешанные пары (сильный и слабый)</option>
-                            <option value="balanced">Напарники близкого уровня</option>
-                            <option value="competitive">Игроки близкого уровня на одном корте</option>
-                        </select>
-                    </div>
+                    <label class="field" for="gameCount">Количество раундов</label>
+                    <input type="number" inputmode="numeric" id="gameCount" min="1" value="9" aria-describedby="roundLimit">
+                    <p id="roundLimit" class="hint"></p>
+                    <label class="field" for="balanceType">Как подбирать пары</label>
+                    <select id="balanceType">
+                        <option value="mixed">Сильный игрок с начинающим</option>
+                        <option value="balanced">Напарники близкого уровня</option>
+                        <option value="competitive">Игроки близкого уровня на корте</option>
+                    </select>
                     <div class="actions">
-                        <button onclick="generateSchedule()">Сгенерировать расписание<span class="arrow" aria-hidden="true"></span></button>
-                        <button class="secondary" onclick="showStep('step2')">Назад</button>
+                        <button type="button" class="secondary" onclick="showStep('step2')">Назад</button>
+                        <button type="submit" class="primary">Сгенерировать расписание</button>
                     </div>
-                </div>
+                </form>
 
-                <div id="results" class="step-panel hidden">
-                    <h2 tabindex="-1">Расписание игр</h2>
-                    <p id="stats" class="stats"></p>
-                    <div class="actions result-actions">
-                        <button onclick="copyAll()">Скопировать всё</button>
-                        <button class="secondary" onclick="restart()">Начать заново</button>
+                <div id="results" class="hidden">
+                    <div class="result-head">
+                        <div>
+                            <h2 tabindex="-1">Расписание игр</h2>
+                            <p id="stats" class="hint"></p>
+                        </div>
+                        <div class="actions">
+                            <button type="button" class="primary" onclick="copyAll()">Скопировать всё</button>
+                            <button type="button" class="secondary" onclick="restart()">Начать заново</button>
+                        </div>
                     </div>
                     <div id="scheduleOutput"></div>
                 </div>
-                </section>
+            </section>
 
-                <aside id="rules" class="rules" aria-labelledby="court-title">
-                    <h2 id="court-title">Распределение по кортам</h2>
-                    <div class="court-visual" aria-hidden="true">
-                        <div class="court-diagram"><span></span><span></span><span></span><span></span></div>
-                        <div class="court-side court-side-a"><i></i><i></i></div>
-                        <div class="court-side court-side-b"><i></i><i></i></div>
-                    </div>
-                    <dl class="court-summary">
-                        <div><dt>Кортов</dt><dd id="courtCount">3</dd></div>
-                        <div><dt>На кортах</dt><dd id="activeCount">12</dd></div>
-                        <div><dt>На отдыхе</dt><dd id="restCount">0</dd></div>
-                    </dl>
-                    <p class="court-note">На каждом корте играют две пары. Остальные отдыхают до следующего раунда.</p>
-                </aside>
-            </div>
+
         </div>
-
         <div id="message" class="message hidden" role="status"></div>
     </main>
+    <dialog id="guide" aria-labelledby="guide-title">
+        <form method="dialog">
+            <h2 id="guide-title">Как это работает</h2>
+            <h3>Состав</h3>
+            <p>На одном корте играют четыре человека. Выберите от 4 до 14 игроков. Под счётчиком видно, сколько человек отдыхает в каждом раунде.</p>
+            <h3>Игроки</h3>
+            <p>Укажите имена и уровни от 1 до 5. Если имена совпадают, добавьте инициалы.</p>
+            <h3>Раунды</h3>
+            <p>Выберите число раундов и способ подбора пар. Два игрока могут стать напарниками только один раз за расписание, а соперниками — несколько раз.</p>
+            <p>Кнопка «Скопировать всё» подготовит текст без уровней, чтобы отправить его в чат.</p>
+            <button class="primary">Понятно</button>
+            <p class="credit">Панорама озера — <a href="https://polyhaven.com/a/radkow_lake" target="_blank" rel="noopener">Radkow Lake, Poly Haven</a>.</p>
+        </form>
+    </dialog>
     <script src="scheduler.js"></script>
-    <script src="app.js"></script>
+    <script src="app.js?v=volan1"></script>
+    <script src="scene.js?v=volan1"></script>
 </body>
 </html>

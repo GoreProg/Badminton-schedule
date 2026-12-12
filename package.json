@@ -4,10 +4,16 @@
   "scripts": {
     "test": "node --test",
     "types": "tsc",
-    "lint": "eslint app.js scheduler.js tests"
+    "lint": "eslint app.js scheduler.js tests scene e2e build-scene.cjs",
+    "build": "node build-scene.cjs",
+    "check:scene": "node build-scene.cjs --check",
+    "e2e": "node e2e/rally.cjs"
   },
   "devDependencies": {
+    "esbuild": "0.28.2",
     "eslint": "^10.17.0",
+    "playwright-core": "1.66.0",
+    "three": "0.180.0",
     "typescript": "^5.9.3"
   }
 }

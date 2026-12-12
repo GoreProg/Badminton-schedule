@@ -57,11 +57,10 @@ function showStep(id) {
         }
     }
     element("message").classList.add("hidden");
-    const heading = element(id).querySelector("h2");
-    heading?.focus({ preventScroll: true });
-    if (heading && heading.getBoundingClientRect().top < 12) {
-        element("generator").scrollIntoView();
-    }
+    document.body.classList.toggle("editing",id !== "step1");
+    element("generator").classList.toggle("show-results", id === "results");
+    element(id).querySelector("h2")?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
 }
 
 function goToStep2() {
@@ -221,6 +220,9 @@ function updateCourtSummary() {
     const count = numberInput("playerCount").valueAsNumber;
     const valid = Number.isInteger(count) && count >= 4 && count <= 14;
     const courts = valid ? courtsFor(count) : 0;
+    element("courtWord").textContent = courts === 1 ? "корт" : "корта";
+    setDisabled("less", valid && count === 4);
+    setDisabled("more", valid && count === 14);
     element("courtCount").textContent = valid ? String(courts) : "—";
     element("activeCount").textContent = valid ? String(courts * 4) : "—";
     element("restCount").textContent = valid ? String(count - courts * 4) : "—";
@@ -228,3 +230,39 @@ function updateCourtSummary() {
 
 numberInput("playerCount").addEventListener("input", updateCourtSummary);
 updateCourtSummary();
+
+/** @param {string} id @param {boolean} disabled */
+function setDisabled(id, disabled) {
+    element(id).toggleAttribute("disabled", disabled);
+}
+
+/** @param {number} delta */
+function changeCount(delta) {
+    const input = numberInput("playerCount");
+    const count = Number.isInteger(input.valueAsNumber) ? input.valueAsNumber : 4;
+    input.value = String(Math.min(14, Math.max(4, count + delta)));
+    updateCourtSummary();
+}
+
+element("less").onclick = () => changeCount(-1);
+element("more").onclick = () => changeCount(1);
+
+element("step1").onsubmit = () => { goToStep2(); return false; };
+element("step2").onsubmit = () => { goToStep3(); return false; };
+element("step3").onsubmit = () => { generateSchedule(); return false; };
+
+const guide = /** @type {HTMLDialogElement} */ (element("guide"));
+element("help").onclick = () => guide.showModal();
+
+const darkMode = window.matchMedia("(prefers-color-scheme: dark)");
+const themeButton = element("theme");
+
+/** @param {boolean} dark */
+function applyTheme(dark) {
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    themeButton.setAttribute("aria-pressed", String(dark));
+}
+
+applyTheme(darkMode.matches);
+darkMode.addEventListener("change", event => applyTheme(event.matches));
+themeButton.onclick = () => applyTheme(document.documentElement.dataset.theme !== "dark");

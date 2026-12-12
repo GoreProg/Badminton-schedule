@@ -10,6 +10,7 @@ test:
 	npm test
 
 check:
+	npm run check:scene
 	npm test
 	npm run types
 	npm run lint

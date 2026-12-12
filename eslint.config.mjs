@@ -1,6 +1,6 @@
 export default [
     {
-        files: ["app.js", "scheduler.js", "tests/**/*.cjs"],
+        files: ["app.js", "scheduler.js", "tests/**/*.cjs", "scene/*.js", "build-scene.cjs", "e2e/*.cjs"],
         rules: {
             "no-constant-binary-expression": "error",
             "no-dupe-args": "error",
