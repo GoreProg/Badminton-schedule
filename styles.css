@@ -206,6 +206,7 @@ h2 { font-size: clamp(1.35rem, 1.9vw, 1.65rem); line-height: 1.25; letter-spacin
     font-weight: 800;
     font-size: 48px;
     letter-spacing: -.06em;
+    line-height: 1.05;
 }
 #playerCount::-webkit-inner-spin-button, #playerCount::-webkit-outer-spin-button { appearance: none; margin: 0; }
 .primary, .secondary {
@@ -261,6 +262,7 @@ input, select {
 .vs, .resting { font-size: .84rem; color: var(--muted); overflow-wrap: anywhere; }
 .message {
     position: fixed;
+    z-index: 3;
     bottom: 24px;
     left: 50%;
     transform: translateX(-50%);
@@ -364,8 +366,6 @@ body { min-height: 100vh; }
     .breakdown > span + span { padding-left: 10px; }
     #stage {height: clamp(248px,55vw,345px);}
     .playback { top: 12px; right: 12px; }
-    .playback button { height: 36px; }
-    #pause { width: 36px; }
     #generator {margin-top:-17px; width:min(94%,530px);}
     .result-head { align-items:flex-start; flex-direction:column; }
     .result-head .actions { width:100%; }
@@ -376,7 +376,6 @@ body { min-height: 100vh; }
     .brand { font-size: 1.53rem; gap: 5px; }
     .shuttle { transform: scale(.74) rotate(38deg); }
     .tools { gap: 13px; }
-    .theme { width: 37px; height: 37px; }
     .help-button { font-size: .79rem; gap: 6px; }
     .help-button span { width: 17px; height: 17px; font-size: 11px; }
     .steps li { font-size: .77rem; }
@@ -389,7 +388,7 @@ body { min-height: 100vh; }
     .teams { gap: 6px; }
     .vs { font-size: .72rem; }
     .result-head .actions { flex-wrap: wrap; }
-    .player-row { grid-template-columns: minmax(0,1fr) 7.6rem; }
+    .player-row { grid-template-columns: minmax(0,1fr) 7.5rem; }
     .player-row::before { display: none; }
     input, select { padding: 8px; }
 }
@@ -411,4 +410,94 @@ body { min-height: 100vh; }
 @media (max-width: 730px) {
     #stage.fallback { aspect-ratio: 390/248; max-height: 360px; }
     #stage.fallback::before { background-image: url(assets/poster390.webp); }
+}
+
+input[aria-invalid=true] { border-color: var(--error); outline: 2px solid var(--error); }
+button, select { touch-action: manipulation; }
+@media (max-width: 730px), (pointer: coarse) {
+    select {
+        appearance: none;
+        height: 46px;
+        padding-right: 26px;
+        background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+            linear-gradient(135deg, currentColor 50%, transparent 50%);
+        background-size: 5px 5px;
+        background-position: right 15px center, right 10px center;
+        background-repeat: no-repeat;
+    }
+    input, select { font-size: 16px; }
+    #pause { width: 44px; }
+    .playback button { height: 44px; }
+    .theme { width: 44px; height: 44px; }
+    #playersContainer input { scroll-margin-block: 74px; }
+    .editing #generator { margin-top: 6px; }
+    .editing .step-panel { padding-top: 16px; }
+    #step2 .actions {
+        position: sticky;
+        z-index: 1;
+        bottom: 0;
+        margin-top: 8px;
+        padding: 10px 0 max(10px, env(safe-area-inset-bottom));
+        background: var(--card);
+        border-top: 1px solid var(--line);
+    }
+    .result-head {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: var(--card);
+        border-bottom: 1px solid var(--line);
+        padding: 10px 0;
+    }
+    #scheduleOutput { margin-top: 12px; }
+    .message { bottom: max(12px,env(safe-area-inset-bottom)); }
+    .message.error { top: max(8px,env(safe-area-inset-top)); bottom: auto; }
+}
+@media (max-width: 730px) and (max-height: 705px) {
+    .masthead { height: 54px; }
+    #stage, #stage.fallback { height: clamp(185px,36svh,248px); aspect-ratio: auto; }
+    .playback { top: 7px; right: 9px; }
+    .page-head { gap: 12px; padding-bottom: 12px; }
+    #step1 { padding-top: 12px; gap: 9px; }
+    #playerCount { height: 56px; font-size: 42px; }
+    .breakdown { padding-block: 9px; }
+    .panel { padding-block: 14px; }
+    #step1 .hint { margin-top: 2px; }
+}
+@media (max-width: 730px) and (max-height: 590px) {
+    #step1 { gap: 7px; }
+    .page-head { gap: 9px; padding-bottom: 10px; }
+    .breakdown { padding-block: 7px; }
+    .counter button { height: 46px; width: 46px; }
+    #playerCount { height: 49px; }
+}
+@media (max-width: 370px) {
+    #step3 .actions, .result-head .actions { display: grid; grid-template-columns: minmax(0,1fr); gap: 7px; }
+    #step3 .primary { grid-row: 1; }
+    .result-head .actions { grid-template-columns: 1.15fr 1fr; }
+    .result-head button { font-size: .82rem; padding-inline: 5px; }
+    .result-head { gap: 8px; }
+}
+@media (max-height: 480px) and (min-width: 550px) and (orientation: landscape) {
+    .masthead { height: 48px; }
+    #stage.fallback::before { background-image: url(assets/poster1366.webp); background-size: contain; background-color: var(--paper); }
+    .brand { font-size: 24px; }
+    #stage, #stage.fallback { height: clamp(125px,42svh,200px); aspect-ratio: auto; }
+    .playback { top: 6px; right: 8px; }
+    #generator { width: 96%; margin-top: -6px; }
+    .panel { padding: 10px 14px; }
+    .page-head { flex-direction: row; gap: 6px; padding-bottom: 6px; }
+    .page-head h1 { font-size: 22px; }
+    .steps { width: 53%; gap: 4px; }
+    .steps li { gap: 4px; font-size: .74rem; }
+    .steps span { width: 23px; height: 23px; }
+    #step1 { grid-template-columns: 1fr auto 1fr; gap: 6px; padding-top: 6px; }
+    #step1 h2 { font-size: 1.05rem; }
+    #step1 .hint { font-size: .8rem; margin-top: 2px; }
+    #step1 .primary { order: 0; max-width: 175px; min-height: 46px; }
+    .counter { gap: 5px; }
+    .counter button { width: 44px; height: 44px; }
+    #playerCount { height: 46px; width: 60px; font-size: 36px; }
+    .breakdown { padding-block: 5px; font-size: .8rem; }
+    .result-head { position: static; }
 }

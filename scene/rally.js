@@ -1,8 +1,10 @@
 import * as T from "three";
+import {batchParts} from "./batch.js";
 import {v,group,athlete} from "./model.js";
 import {makeRacket,makeShuttle} from "./gear.js";
 import {buildCourt} from "./court.js";
 
+const compactScreen=matchMedia("(max-width: 730px), (pointer: coarse)").matches;
 const stage=document.getElementById("stage");
 const canvas=stage.querySelector("canvas");
 const pause=document.getElementById("pause");
@@ -16,7 +18,8 @@ function lighting(scene,wide){
     sun.position.set(-4.2,6,-3.6);
     if(wide){
         sun.castShadow=true;
-        sun.shadow.mapSize.set(2048,1024);
+        const size=compactScreen?1024:2048;
+        sun.shadow.mapSize.set(size,size/2);
         Object.assign(sun.shadow.camera,{left:-7,right:7,top:5,bottom:-5,near:.1,far:22});
         sun.shadow.normalBias=.009;
         sun.shadow.bias=-.0002;
@@ -33,6 +36,7 @@ function match(){
     buildCourt(scene);
     const people=[athlete(scene,1,makeRacket("#f64152")),athlete(scene,-1,makeRacket("#007aaa"))];
     const shuttle=makeShuttle(scene,true);
+    batchParts(scene);
     const bench=scene.getObjectByName("bench");
     const hedge=scene.getObjectByName("hedge");
     shuttle.scale.setScalar(1.47);
@@ -78,7 +82,8 @@ function match(){
     return function draw(seconds,aspect,renderer){
         const mobile=aspect<2.1;
         bench.visible=aspect>2.65;
-        hedge.visible=aspect>2.55;
+        hedge.visible=aspect>2.55 && !compactScreen;
+        if(hedge.visible && !hedge.children.length)hedge.userData.populate();
         shuttle.scale.setScalar(mobile?2.35:1.63);
         const t=(seconds/1.26+.26)%beats.length;
         const index=Math.floor(t),u=t-index;
@@ -113,6 +118,7 @@ function macro(){
     equipment.add(bat);
     bat.position.x=-.542;
     const cork=makeShuttle(equipment);
+    batchParts(scene);
     const camera=new T.PerspectiveCamera(26,2,.02,10);
     return function draw(seconds,aspect,renderer){
         const t=((seconds+.9)%3.8)/3.8;
@@ -142,27 +148,48 @@ function launch(){
     const gl=canvas.getContext("webgl2",{alpha:true,antialias:true});
     if(!gl){ stage.classList.add("fallback"); return; }
     const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true});
-    renderer.setPixelRatio(Math.min(2,Math.max(1.5,window.devicePixelRatio)));
+    const ratio=Math.min(compactScreen?1.65:2,Math.max(1.5,window.devicePixelRatio));
+    renderer.setPixelRatio(ratio);
     renderer.shadowMap.enabled=true;
     renderer.shadowMap.type=T.PCFSoftShadowMap;
     const wide=match();
-    const close=macro();
+    let close;
     let zoom=false;
     let paused=matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let visible=true;
+    let visible=false;
     let time=0;
     let last=0;
     let frame=0;
+    let next=0;
+    let interval=1000/60;
+    let elapsed=0, samples=0;
     function draw(){
         const width=stage.clientWidth,height=stage.clientHeight;
         if(!width||!height)return;
+        if(zoom)close ??= macro();
         (zoom?close:wide)(time,width/height,renderer);
     }
     function tick(now){
         frame=0;
         if(!visible||paused||document.hidden)return;
-        if(now-last>1000/48){
-            time+=Math.min(.055,(now-last)/1000);
+        const delta=now-last;
+        if(now>=next-3){
+            // Keep the rally in real time. On slow devices prefer a regular 30 Hz
+            // and reduce fill rate once instead of oscillating between qualities.
+            if(interval<30 && compactScreen){
+                elapsed+=delta;
+                if(++samples===45){
+                    if(elapsed/samples>23){
+                        interval=1000/30;
+                        renderer.setPixelRatio(1.25);
+                    }
+                    samples=elapsed=0;
+                }
+            }
+            time+=Math.min(.1,delta/1000);
+            // Accumulate deadlines so rounded timestamps do not drop a full frame.
+            next+=interval;
+            if(next-now<5)next=now+interval;
             last=now;
             draw();
         }
@@ -172,9 +199,11 @@ function launch(){
         cancelAnimationFrame(frame);
         pause.setAttribute("aria-label",paused?"Продолжить анимацию":"Пауза");
         pause.classList.toggle("stopped",paused);
-        if(visible&&!document.hidden){
+        if(visible&&!document.hidden && stage.clientWidth){
+            samples=elapsed=0;
             draw();
             last=performance.now();
+            next=last+interval;
             if(!paused)frame=requestAnimationFrame(tick);
         }
     }
@@ -199,6 +228,7 @@ function launch(){
     document.addEventListener("visibilitychange",refresh);
     canvas.addEventListener("webglcontextlost",()=>{paused=true;stage.classList.replace("ready","fallback")});
     stage.classList.replace("fallback","ready");
+    renderer.setSize(stage.clientWidth,stage.clientHeight,false);
     refresh();
 }
 launch();

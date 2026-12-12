@@ -7,7 +7,8 @@ function texturedFloor() {
     const pixels=ctx.createImageData(512,512);
     for(let i=0;i<pixels.data.length;i+=4){
         const value=220+Math.random()*35;
-        pixels.data.set([value,value,value,255],i);
+        pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=value;
+        pixels.data[i+3]=255;
     }
     ctx.putImageData(pixels,0,0);
     const texture=new T.CanvasTexture(canvas);
@@ -64,12 +65,34 @@ export function buildCourt(scene){
         for(const z of [2.28,1.92])line(0,s*z,11.44,.038);
         for(const x of [1.71,5.08,5.7])line(s*x,0,.039,4.55);
         line(s*3.705,0,3.98,.034);
-        box(scene,"#89b7a4",s*11.83,.001,0,12.2,.001,4.55);
+        box(scene,"#89b7a4",s*11.83,.001,0,12.2,.001,4.55).castShadow=false;
         if(s<0)bench(scene,-5.27);
     }
-    for(const z of [-3.48,4.5])box(scene,"#85b9ac",0,.001,z,42,.001,z<0?2.36:4.39);
+    for(const z of [-3.48,4.5])box(scene,"#85b9ac",0,.001,z,42,.001,z<0?2.36:4.39).castShadow=false;
     const hedge=group(scene);
     hedge.name="hedge";
+    hedge.userData.populate=()=>populateHedge(hedge);
+    for(let x=-15;x<=15;x+=1.75)box(scene,"#759c94",x,.24,-3.85,.042,.52,.04);
+    box(scene,"#567f78",0,.495,-3.85,36,.037,.048);
+    for(let y=.12;y<.48;y+=.12)box(scene,"#8cb2a7",0,y,-3.85,36,.012,.012);
+    const net=group(scene);
+    net.rotation.y=.245;
+    for(const s of [-1,1]){
+        const z=2.49*s;
+        mesh(net,new T.CylinderGeometry(.035,.045,1.49,16),frame,0,.746,z);
+        box(net,frame,0,.055,z,.215,.11,.21);
+        mesh(net,new T.CylinderGeometry(.042,.042,.075,16),"#ffd69b",0,1.464,z);
+        box(net,paint,0,1.059,z,.02,.764,.022);
+    }
+    const fabric=new T.MeshBasicMaterial({map:netTexture(),side:T.DoubleSide,transparent:true,opacity:.9,depthWrite:false});
+    const fabricMesh=mesh(net,new T.PlaneGeometry(4.98,.756),fabric,0,1.063,0);
+    fabricMesh.rotation.y=Math.PI/2;
+    fabricMesh.castShadow=false;
+    box(net,paint,0,1.45,0,.027,.049,4.98);
+    box(net,frame,0,.685,0,.013,.019,4.98);
+}
+
+function populateHedge(hedge){
     let seed=5;
     const random=()=>{
         seed=seed*16807%2147483647;
@@ -92,22 +115,4 @@ export function buildCourt(scene){
     }
     shrub.castShadow=true;
     hedge.add(shrub);
-    for(let x=-15;x<=15;x+=1.75)box(scene,"#759c94",x,.24,-3.85,.042,.52,.04);
-    box(scene,"#567f78",0,.495,-3.85,36,.037,.048);
-    for(let y=.12;y<.48;y+=.12)box(scene,"#8cb2a7",0,y,-3.85,36,.012,.012);
-    const net=group(scene);
-    net.rotation.y=.245;
-    for(const s of [-1,1]){
-        const z=2.49*s;
-        mesh(net,new T.CylinderGeometry(.035,.045,1.49,16),frame,0,.746,z);
-        box(net,frame,0,.055,z,.215,.11,.21);
-        mesh(net,new T.CylinderGeometry(.042,.042,.075,16),"#ffd69b",0,1.464,z);
-        box(net,paint,0,1.059,z,.02,.764,.022);
-    }
-    const fabric=new T.MeshBasicMaterial({map:netTexture(),side:T.DoubleSide,transparent:true,opacity:.9,depthWrite:false});
-    const fabricMesh=mesh(net,new T.PlaneGeometry(4.98,.756),fabric,0,1.063,0);
-    fabricMesh.rotation.y=Math.PI/2;
-    fabricMesh.castShadow=false;
-    box(net,paint,0,1.45,0,.027,.049,4.98);
-    box(net,frame,0,.685,0,.013,.019,4.98);
 }

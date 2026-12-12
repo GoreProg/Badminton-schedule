@@ -25,3 +25,7 @@
 5. В другом терминале выполните `npm run e2e` при работающем локальном сервере. Тест использует системный буфер обмена для проверки копирования.
 
 GitHub Pages публикует содержимое ветки `goreprog-patch-1` через [Actions](https://github.com/GoreProg/Badminton-schedule/actions). Проверить опубликованный сайт можно командой `SITE_URL=https://goreprog.github.io/Badminton-schedule/ npm run e2e`.
+
+### Проверка на мобильных экранах
+
+При запущенном `make dev` команда `node e2e/mobile.cjs` проверяет сенсорное управление в Chrome на девяти размерах экрана. Для проверки в WebKit установите сборку браузера командой `npx playwright-core install webkit`, затем запустите `ENGINE=webkit node e2e/mobile.cjs`. Обе команды поддерживают `SITE_URL` и записывают тестовое расписание в буфер обмена. Проверка эмулирует мобильный браузер на компьютере.

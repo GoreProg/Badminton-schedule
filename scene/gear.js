@@ -77,7 +77,11 @@ export function makeRacket(color,macro=false) {
         const ring=release>0?.003*Math.sin(release*29-12*radius)*Math.sin(Math.PI*release)*(1-release):0;
         return (-.041*pressure*(.67*f*f+.33*f)+ring)*T.MathUtils.smoothstep(1-radius,0,.12);
     }
+    let previousPressure,previousRelease;
     g.userData.flex=(pressure,release=0)=>{
+        if(pressure===previousPressure && release===previousRelease)return;
+        previousPressure=pressure;
+        previousRelease=release;
         for(let i=0;i<pos.count;i++){
             const [x,y,crimp]=[coords[3*i],coords[3*i+1],coords[3*i+2]];
             const z=depth(x,y,pressure,release);

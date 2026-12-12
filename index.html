@@ -6,7 +6,7 @@
     <title>Волан — расписание пар для бадминтона</title>
     <meta name="description" content="Составьте расписание бадминтона для 4–14 игроков без повторов напарников. Скопируйте готовые пары в чат.">
     <link rel="icon" href="assets/volan.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="styles.css?v=volan1">
+    <link rel="stylesheet" href="styles.css?v=volan2">
 </head>
 <body>
     <header class="shell masthead">
@@ -40,7 +40,7 @@
                     <p class="hint" id="playerHint">От 4 до 14 человек</p></div>
                     <div class="counter">
                         <button type="button" id="less" aria-label="Убрать игрока"></button>
-                        <input type="number" inputmode="numeric" id="playerCount" min="4" max="14" value="12" aria-describedby="playerHint">
+                        <input type="number" inputmode="numeric" id="playerCount" enterkeyhint="next" min="4" max="14" value="12" aria-describedby="playerHint">
                         <button type="button" id="more" aria-label="Добавить игрока"></button>
                     </div>
                     <div class="breakdown" aria-live="polite">
@@ -64,7 +64,7 @@
                 <form id="step3" class="step-panel hidden" novalidate>
                     <h2 tabindex="-1">Настройки раундов</h2>
                     <label class="field" for="gameCount">Количество раундов</label>
-                    <input type="number" inputmode="numeric" id="gameCount" min="1" value="9" aria-describedby="roundLimit">
+                    <input type="number" inputmode="numeric" id="gameCount" enterkeyhint="done" min="1" value="9" aria-describedby="roundLimit">
                     <p id="roundLimit" class="hint"></p>
                     <label class="field" for="balanceType">Как подбирать пары</label>
                     <select id="balanceType">
@@ -112,7 +112,7 @@
         </form>
     </dialog>
     <script src="scheduler.js"></script>
-    <script src="app.js?v=volan1"></script>
-    <script src="scene.js?v=volan1"></script>
+    <script src="app.js?v=volan2"></script>
+    <script src="scene.js?v=volan2"></script>
 </body>
 </html>

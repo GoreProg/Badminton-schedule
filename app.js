@@ -78,6 +78,19 @@ function goToStep2() {
         const input = createElement("input", "player-name");
         const placeholder = `Игрок ${i + 1}`;
         input.placeholder = placeholder;
+        input.enterKeyHint = i + 1 === count ? "done" : "next";
+        input.autocomplete = "off";
+        input.spellcheck = false;
+        input.onkeydown = event => {
+            if (event.key !== "Enter" || event.isComposing) return;
+            const next = row.nextElementSibling?.querySelector("input");
+            if (!next) return;
+            event.preventDefault();
+            next.focus();
+            next.select();
+            next.scrollIntoView({ block: "center" });
+        };
+        input.oninput = () => input.removeAttribute("aria-invalid");
         input.value = previousRows[i]?.querySelector("input")?.value ?? defaultNames[i] ?? "";
         input.setAttribute("aria-label", `Имя игрока ${i + 1}`);
 
@@ -94,14 +107,28 @@ function goToStep2() {
     showStep("step2");
 }
 
+/** @param {HTMLInputElement} input */
+function revealNameError(input) {
+    input.setAttribute("aria-invalid", "true");
+    input.focus({ preventScroll: true });
+    input.select();
+    input.scrollIntoView({ block: "center" });
+}
+
 function goToStep3() {
     const roster = readPlayers();
-    if (roster.some(player => emoji.test(player.name))) {
+    const inputs = element("playersContainer").querySelectorAll("input");
+    for (const input of inputs) input.removeAttribute("aria-invalid");
+    const invalid = roster.findIndex(player => emoji.test(player.name));
+    if (invalid !== -1) {
+        revealNameError(inputs[invalid]);
         showMessage("Удалите смайлики из имён игроков.", "error");
         return;
     }
     const names = roster.map(({ name }) => name.normalize("NFC").replace(/\s+/g, " ").toLocaleLowerCase("ru"));
-    if (new Set(names).size !== names.length) {
+    const repeated = names.findIndex((name, i) => names.indexOf(name) !== i);
+    if (repeated !== -1) {
+        revealNameError(inputs[repeated]);
         showMessage("Укажите разные имена игроков, например с инициалами.", "error");
         return;
     }
