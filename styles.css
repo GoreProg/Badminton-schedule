@@ -403,13 +403,13 @@ body { min-height: 100vh; }
 #stage.fallback { height: auto; aspect-ratio: 1366/424; }
 #stage.fallback canvas { display: none; }
 #stage.fallback::before {
-    background: url(assets/poster1366.webp) center / cover no-repeat;
+    background: url(assets/poster1366.webp?v=volan3) center / cover no-repeat;
     inset: 0;
     filter: none;
 }
 @media (max-width: 730px) {
     #stage.fallback { aspect-ratio: 390/248; max-height: 360px; }
-    #stage.fallback::before { background-image: url(assets/poster390.webp); }
+    #stage.fallback::before { background-image: url(assets/poster390.webp?v=volan3); }
 }
 
 input[aria-invalid=true] { border-color: var(--error); outline: 2px solid var(--error); }
@@ -480,7 +480,7 @@ button, select { touch-action: manipulation; }
 }
 @media (max-height: 480px) and (min-width: 550px) and (orientation: landscape) {
     .masthead { height: 48px; }
-    #stage.fallback::before { background-image: url(assets/poster1366.webp); background-size: contain; background-color: var(--paper); }
+    #stage.fallback::before { background-image: url(assets/poster1366.webp?v=volan3); background-size: contain; background-color: var(--paper); }
     .brand { font-size: 24px; }
     #stage, #stage.fallback { height: clamp(125px,42svh,200px); aspect-ratio: auto; }
     .playback { top: 6px; right: 8px; }

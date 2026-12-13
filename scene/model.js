@@ -72,9 +72,36 @@ function joint(a,b,bend,first,second){
     return a.clone().addScaledVector(axis,along).addScaledVector(offset,height);
 }
 const cream="#fffaf0", navy="#162944", rubber="#283643";
+function blondCut(root,face) {
+    // Layer the swept forelock above the band. The darker roots follow the temples.
+    const locks=[
+        [-.032,.094,-.028,.088,.048,.067,-.12,"#e7b755"],
+        [ .017,.113, .008,.092,.047,.067, .14,"#ffda79"],
+        [ .049,.119, .048,.067,.034,.042, .42,"#ffe293"],
+        [ .008,.099, .063,.088,.026,.032, .21,"#efbf5e"],
+        [-.036,.084, .073,.069,.021,.022, .14,"#d69d42"]
+    ];
+    for(const [x,y,z,w,h,d,angle,color] of locks){
+        oval(root,color,x,y,z,w,h,d).rotation.z=angle;
+    }
+    const beard="#a46934";
+    // A fitted jaw and chin, with the beard line rising from cheek to ear.
+    surface(face,beard,[
+        [-.145,.016,.027,.059],[-.139,.034,.045,.056],[-.123,.050,.060,.048],
+        [-.100,.066,.071,.036],[-.077,.073,.075,.028],[-.064,.061,.071,.032]
+    ]);
+    oval(face,"#733d28",.100,-.070,0,.005,.003,.020);
+    for(const side of [-1,1]){
+        oval(face,beard,.010,-.041,side*.075,.014,.056,.010).rotation.z=.22;
+        oval(face,beard,.047,-.069,side*.055,.052,.022,.021).rotation.z=-.42;
+        oval(face,"#965f2e",.094,-.054,side*.024,.011,.010,.032).rotation.x=.29*side;
+        oval(root,"#cb9342",-.024,.002,side*.079,.026,.023,.010);
+    }
+}
 function head(parent,skin,female,accent){
     const root=group(parent,.026,.701,0);
-    const hair=female?"#35211e":"#241e1b";
+    const hair=female?"#35211e":"#dbab53";
+    const brow=female?hair:"#805332";
     const face=group(root);
     surface(face,skin,[
         [-.115,.018,.036,.059],[-.103,.052,.054,.04],[-.079,.077,.068,.017],
@@ -85,8 +112,8 @@ function head(parent,skin,female,accent){
     oval(face,"#ac5b4b",.094,-.067,0,.005,.005,.025);
     for(const sign of [-1,1]){
         oval(face,skin,-.015,-.026,sign*.08,.017,.028,.012);
-        oval(face,hair,.082,-.007,sign*.036,.005,.005,.012);
-        pipe(face,[[.088,.009,sign*.02],[.081,.014,sign*.042],[.069,.01,sign*.059]],.0033,hair);
+        oval(face,female?hair:"#253441",.082,-.007,sign*.036,.005,.005,.012);
+        pipe(face,[[.088,.009,sign*.02],[.081,.014,sign*.042],[.069,.01,sign*.059]],.0033,brow);
     }
     oval(root,hair,-.047,.028,0,.073,.098,.088);
     oval(root,hair,-.001,.071,0,.104,.065,.09);
@@ -97,11 +124,9 @@ function head(parent,skin,female,accent){
         root.userData.tail=tail;
         for(let j=0;j<4;j++)oval(root,hair,-.032,.094,j*.024-.033,.075,.039,.027).rotation.z=-.29;
     }else{
-        for(let j=0;j<7;j++){
-            oval(root,hair,.048,.095,j*.022-.067,.058,.031,.025).rotation.z=.22+Math.sin(j)*.18;
-        }
+        blondCut(root,face);
     }
-    surface(root,female?accent:cream,[[.013,.104,.089,-.004],[.016,.107,.092,-.004],[.039,.106,.091,-.004],[.043,.101,.087,-.004]]);
+    surface(root,female?accent:navy,[[.013,.104,.089,-.004],[.016,.107,.092,-.004],[.039,.106,.091,-.004],[.043,.101,.087,-.004]]);
     return root;
 }
 function leg(root,skin,accent,shorts,female){
@@ -154,7 +179,7 @@ function arm(root,skin,shirt,accent,female){
 }
 export function athlete(parent,sign,racket){
     const female=sign===-1;
-    const skin=female?"#e1a079":"#b9704e", shirt=female?"#ea5739":"#175cc1", shorts=female?"#fff7e6":navy;
+    const skin=female?"#e1a079":"#ffcfad", shirt=female?"#ea5739":"#175cc1", shorts=female?"#fff7e6":navy;
     const body=group(parent);
     body.scale.x=sign;
     const torso=group(body);

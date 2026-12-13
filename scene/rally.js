@@ -1,7 +1,7 @@
 import * as T from "three";
 import {batchParts} from "./batch.js";
 import {v,group,athlete} from "./model.js";
-import {makeRacket,makeShuttle} from "./gear.js";
+import {makeRacket,makeShuttle,yellow} from "./gear.js";
 import {buildCourt} from "./court.js";
 
 const compactScreen=matchMedia("(max-width: 730px), (pointer: coarse)").matches;
@@ -34,7 +34,7 @@ function match(){
     const scene=new T.Scene();
     lighting(scene,true);
     buildCourt(scene);
-    const people=[athlete(scene,1,makeRacket("#f64152")),athlete(scene,-1,makeRacket("#007aaa"))];
+    const people=[athlete(scene,1,makeRacket(yellow)),athlete(scene,-1,makeRacket("#007aaa"))];
     const shuttle=makeShuttle(scene,true);
     batchParts(scene);
     const bench=scene.getObjectByName("bench");
@@ -114,7 +114,7 @@ function macro(){
     const scene=new T.Scene();
     lighting(scene,false);
     const equipment=group(scene);
-    const bat=makeRacket("#ec3761",true);
+    const bat=makeRacket(yellow,true);
     equipment.add(bat);
     bat.position.x=-.542;
     const cork=makeShuttle(equipment);

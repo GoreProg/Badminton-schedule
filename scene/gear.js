@@ -18,8 +18,10 @@ function label(text) {
     return new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false});
 }
 const graphite=new T.MeshStandardMaterial({color:"#162c47",roughness:.27,metalness:.22});
+export const yellow="#ffcf00";
 const logo=label("HUENEX");
 export function makeRacket(color,macro=false) {
+    const gold=color===yellow;
     const g=new T.Group();
     function shaft(x1,x2,rad,c){
         const m=mesh(g,new T.CylinderGeometry(rad,rad,x2-x1,16),c,(x1+x2)/2,0,0);
@@ -30,17 +32,21 @@ export function makeRacket(color,macro=false) {
     shaft(-.1,-.087,.022,color);
     shaft(.08,.414,.008,graphite);
     shaft(.08,.114,.015,color);
-    shaft(.318,.365,.009,color);
+    shaft(gold?.295:.318,gold?.409:.365,gold?.010:.009,color);
+    if(gold)shaft(.304,.312,.0102,"#152c49");
     const sticker=mesh(g,new T.PlaneGeometry(.14,.013),logo,.216,0,.0082);
     sticker.material.side=T.DoubleSide;
     const hoop=group(g,.542,0,0);
     const rx=.159,ry=.112;
-    const border=mesh(hoop,new T.TorusGeometry(ry,.009,12,80),graphite);
+    // Keep a full yellow silhouette even when the frame is only a few pixels wide.
+    const thickness=gold && !macro?.013:.009;
+    const border=mesh(hoop,new T.TorusGeometry(ry,thickness,12,80),gold?color:graphite);
     border.scale.x=rx/ry;
-    for(const a of [-.56,1.98,3.54]){
-        const curve=mesh(hoop,new T.TorusGeometry(ry,.0096,10,42,a<0?1.12:.72),color);
+    const accents=gold?[[1.92,.26],[4.10,.26],[3.02,.24]]:[[-.56,1.12],[1.98,.72],[3.54,.72]];
+    for(const [start,span] of accents){
+        const curve=mesh(hoop,new T.TorusGeometry(ry,thickness+.0006,12,24,span),gold?"#152c49":color);
         curve.scale.x=rx/ry;
-        curve.geometry.rotateZ(a);
+        curve.geometry.rotateZ(start);
     }
     const coords=[],tones=[];
     for(const swap of [false,true]){
